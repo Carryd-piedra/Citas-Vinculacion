@@ -1,0 +1,486 @@
+<p-confirmDialog></p-confirmDialog>
+<div class="container">
+  <h1 class="title">Gestión de Profesionales</h1>
+  <p class="subtitle">
+    Aquí puede ver y gestionar los Profesionales registrados.
+  </p>
+
+  <!-- Barra de búsqueda -->
+  <div class="search-bar">
+    <span class="p-input-icon-left">
+      <i class="pi pi-search"></i>
+      <input
+        type="text"
+        pInputText
+        [(ngModel)]="searchTerm"
+        (input)="loadProfesionales()"
+        placeholder="Buscar..."
+      />
+    </span>
+  </div>
+
+  <div class="card">
+    <button
+      pButton
+      type="button"
+      icon="pi pi-plus"
+      label="Agregar Profesional"
+      class="btn-agregar"
+      (click)="agregarDoctor()"
+    ></button>
+
+    <p-table
+      [value]="doctores"
+      [paginator]="true"
+      [rows]="10"
+      responsiveLayout="scroll"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>ID</th>
+          <th>Cédula</th>
+          <th>Nombres</th>
+          <th>Apellidos</th>
+          <th>Especialidad</th>
+          <th>Correo</th>
+          <th>Teléfono</th>
+          <th>Acciones</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-doctor>
+        <tr>
+          <td>{{ doctor.idProfesional }}</td>
+          <td>{{ doctor.cedula }}</td>
+          <td>{{ doctor.nombres }}</td>
+          <td>{{ doctor.apellidos }}</td>
+          <td>{{ doctor.especialidad }}</td>
+          <td>{{ doctor.email }}</td>
+          <td>{{ doctor.celular }}</td>
+          <td>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-eye"
+              class="btn-detalles"
+              label="Detalles"
+              (click)="verDetalles(doctor)"
+            ></button>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-pencil"
+              class="btn-editar"
+              label="Editar"
+              (click)="editarDoctor(doctor)"
+              [disabled]="doctor.bloqueado"
+            ></button>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-trash"
+              class="btn-eliminar"
+              label="Eliminar"
+              (click)="eliminarDoctor(doctor)"
+              [disabled]="doctor.bloqueado"
+            ></button>
+            <button
+              pButton
+              *ngIf="doctor.profEstado == 'A'"
+              type="button"
+              icon="pi pi-ban"
+              class="btn-bloquear"
+              label="Bloquear"
+              (click)="bloquearProfesional(doctor)"
+            ></button>
+            <button
+              pButton
+              *ngIf="doctor.profEstado == 'B'"
+              type="button"
+              icon="pi pi-ban"
+              class="btn-bloquear"
+              label="Desbloquear"
+              (click)="activarProfesional(doctor)"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+    <div class="flex justify-center items-center mb-4">
+      <!-- Dropdown para seleccionar el número de filas por página -->
+      <p class="text-sm text-gray-600">Filas por página:</p>
+      <p-dropdown
+        [options]="rowsOptions"
+        [(ngModel)]="rows"
+        (onChange)="onRowsChange($event)"
+        placeholder="Filas por página"
+        class="rows-dropdown"
+      ></p-dropdown>
+
+      <!-- Mostrar el total de registros -->
+      <div class="text-center">
+        <p class="text-sm text-gray-600">
+          Total de registros: {{ totalRecords }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <p-dialog
+    header="Detalles del Doctor"
+    [modal]="true"
+    [(visible)]="displayDetalles"
+    [responsive]="true"
+    [style]="{ width: '22vw' }"
+  >
+    <div *ngIf="selectedDoctor" class="form-container">
+      <div class="p-field">
+        <i class="pi pi-id-card" style="color: #708090; margin-right: 10px"></i>
+        <label for="cedula" style="font-weight: bold">Cédula:</label>
+        <input
+          id="cedula"
+          type="text"
+          pInputText
+          [(ngModel)]="selectedDoctor.cedula"
+          readonly
+          style="margin-left: 10px"
+          class="text-field"
+        />
+      </div>
+      <div class="p-field">
+        <i class="pi pi-user" style="color: #708090; margin-right: 10px"></i>
+        <label for="nombres" style="font-weight: bold">Nombres:</label>
+        <input
+          id="nombres"
+          type="text"
+          pInputText
+          [(ngModel)]="selectedDoctor.nombres"
+          readonly
+          style="margin-left: 10px"
+          class="text-field"
+        />
+      </div>
+      <div class="p-field">
+        <i
+          class="pi pi-briefcase"
+          style="color: #708090; margin-right: 10px"
+        ></i>
+        <label for="especialidad" style="font-weight: bold"
+          >Especialidad:</label
+        >
+        <input
+          id="especialidad"
+          type="text"
+          pInputText
+          [(ngModel)]="selectedDoctor.especialidad"
+          readonly
+          style="margin-left: 10px"
+          class="text-field"
+        />
+      </div>
+      <div class="p-field">
+        <i
+          class="pi pi-envelope"
+          style="color: #708090; margin-right: 10px"
+        ></i>
+        <label for="email" style="font-weight: bold">Correo:</label>
+        <input
+          id="email"
+          type="text"
+          pInputText
+          [(ngModel)]="selectedDoctor.email"
+          readonly
+          style="margin-left: 10px"
+          class="text-field"
+        />
+      </div>
+      <div class="p-field">
+        <i class="pi pi-phone" style="color: #708090; margin-right: 10px"></i>
+        <label for="celular" style="font-weight: bold">Teléfono:</label>
+        <input
+          id="celular"
+          type="text"
+          pInputText
+          [(ngModel)]="selectedDoctor.celular"
+          readonly
+          style="margin-left: 10px"
+          class="text-field"
+        />
+      </div>
+    </div>
+  </p-dialog>
+
+  <p-dialog
+    header="Editar Doctor"
+    [(visible)]="displayEditModal"
+    [modal]="true"
+    [responsive]="true"
+    [style]="{ width: '30vw' }"
+  >
+    <div class="p-fluid p-grid form-container">
+      <div class="p-field field-with-border">
+        <label for="cedula">Cédula</label>
+        <input
+          id="cedula"
+          type="text"
+          pInputText
+          [(ngModel)]="editDoctor.cedula"
+          class="input-field"
+          [readonly]="true"
+        />
+      </div>
+      <div class="p-col-12 p-md-6">
+        <div class="p-field field-with-border">
+          <label for="nombres">Nombres</label>
+          <input
+            id="nombres"
+            type="text"
+            pInputText
+            [(ngModel)]="editDoctor.nombres"
+            class="input-field"
+            (input)="validarTexto($event)"
+          />
+          <small
+            *ngIf="formSubmitted && editDoctor.nombres.trim() === ''"
+            class="p-error"
+            >Nombre es obligatorio.</small
+          >
+        </div>
+      </div>
+      <div class="p-col-12 p-md-6">
+        <div class="p-field field-with-border">
+          <label for="apellidos">Apellidos</label>
+          <input
+            id="apellidos"
+            type="text"
+            pInputText
+            [(ngModel)]="editDoctor.apellidos"
+            class="input-field"
+            (input)="validarTexto($event)"
+          />
+          <small
+            *ngIf="formSubmitted && editDoctor.apellidos.trim() === ''"
+            class="p-error"
+            >Apellidos son obligatorios.</small
+          >
+        </div>
+      </div>
+      <div class="p-col-12 p-md-6">
+        <div class="p-field field-with-border">
+          <label for="especialidad">Area</label>
+          <p-multiSelect
+            [(ngModel)]="editDoctor.areas"
+            [options]="areas"
+            optionLabel="nombre"
+            placeholder="Selecciona Áreas"
+          ></p-multiSelect>
+          <small *ngIf="formSubmitted && !editDoctor.areas" class="p-error"
+            >Area es obligatoria.</small
+          >
+        </div>
+      </div>
+
+      <div class="p-field field-with-border">
+        <label for="email">Correo</label>
+        <input
+          id="email"
+          type="email"
+          pInputText
+          [(ngModel)]="editDoctor.email"
+          class="input-field"
+        />
+        <small
+          *ngIf="formSubmitted && !correoValido(editDoctor.email)"
+          class="p-error"
+          >Correo no es válido.</small
+        >
+        <small
+          *ngIf="formSubmitted && editDoctor.email.trim() === ''"
+          class="p-error"
+          >Correo es obligatorio.</small
+        >
+      </div>
+      <div class="p-field field-with-border">
+        <label for="celular">Teléfono</label>
+        <input
+          id="celular"
+          type="text"
+          pInputText
+          [(ngModel)]="editDoctor.celular"
+          class="input-field"
+          (input)="validarTelefono($event)"
+        />
+        <small
+          *ngIf="formSubmitted && !telefonoValido(editDoctor.celular)"
+          class="p-error"
+          >Teléfono no es válido.</small
+        >
+        <small
+          *ngIf="formSubmitted && editDoctor.celular.trim() === ''"
+          class="p-error"
+          >Teléfono es obligatorio.</small
+        >
+      </div>
+      <div class="p-field buttons-container">
+        <button
+          pButton
+          type="button"
+          label="Guardar"
+          icon="pi pi-check"
+          (click)="guardarDoctorEditado()"
+          class="custom-button custom-button-save"
+        ></button>
+        <button
+          pButton
+          type="button"
+          label="Cancelar"
+          icon="pi pi-times"
+          class="p-button-secondary custom-button custom-button-cancel"
+          (click)="displayEditModal = false"
+        ></button>
+      </div>
+    </div>
+  </p-dialog>
+
+  <!-- Modal para agregar profesional -->
+  <p-dialog
+    header="Agregar Nuevo Profesional"
+    [(visible)]="displayAgregarModal"
+    [modal]="true"
+    [responsive]="true"
+    [style]="{ width: '30vw' }"
+  >
+    <div class="p-fluid p-grid form-container">
+      <div class="p-field field-with-border">
+        <label for="cedula">Cédula</label>
+        <input
+          id="cedula"
+          type="text"
+          pInputText
+          [(ngModel)]="nuevoDoctor.cedula"
+          name="cedula"
+          class="input-field"
+        />
+      </div>
+
+      <div class="p-field field-with-border">
+        <label for="nombres">Nombres</label>
+        <input
+          id="nombres"
+          type="text"
+          pInputText
+          [(ngModel)]="nuevoDoctor.nombres"
+          name="nombres"
+          class="input-field"
+          (input)="validarTexto($event)"
+          required
+        />
+        <small
+          *ngIf="formSubmitted && nuevoDoctor.nombres.trim() == ''"
+          class="p-error"
+          >Nombres es obligatorio.</small
+        >
+        <small
+          *ngIf="formSubmitted && !textoValido(nuevoDoctor.nombres)"
+          class="p-error"
+          >El nombre no puede contener números.</small
+        >
+      </div>
+
+      <div class="p-field field-with-border">
+        <label for="apellidos">Apellidos</label>
+        <input
+          id="apellidos"
+          type="text"
+          pInputText
+          [(ngModel)]="nuevoDoctor.apellidos"
+          name="apellidos"
+          class="input-field"
+          (input)="validarTexto($event)"
+          required
+        />
+        <small
+          *ngIf="formSubmitted && nuevoDoctor.apellidos.trim() == ''"
+          class="p-error"
+          >Los apellidos son obligatorios.</small
+        >
+        <small
+          *ngIf="formSubmitted && !textoValido(nuevoDoctor.apellidos)"
+          class="p-error"
+          >El apellido no puede contener números.</small
+        >
+      </div>
+
+      <div class="p-col-12 p-md-6">
+        <div class="p-field field-with-border">
+          <label for="especialidad">Area</label>
+          <p-multiSelect
+            [(ngModel)]="nuevoDoctor.areas"
+            [options]="areas"
+            optionLabel="nombre"
+            placeholder="Selecciona Áreas"
+          ></p-multiSelect>
+          <small *ngIf="formSubmitted && !nuevoDoctor.areas" class="p-error"
+            >Area es obligatoria.</small
+          >
+        </div>
+      </div>
+
+      <div class="p-field field-with-border">
+        <label for="email">Correo</label>
+        <input
+          id="email"
+          type="email"
+          pInputText
+          [(ngModel)]="nuevoDoctor.email"
+          name="email"
+          class="input-field"
+          required
+        />
+        <small
+          *ngIf="formSubmitted && !correoValido(nuevoDoctor.email)"
+          class="p-error"
+          >Correo no es válido.</small
+        >
+      </div>
+
+      <div class="p-field field-with-border">
+        <label for="celular">Teléfono</label>
+        <input
+          id="celular"
+          type="text"
+          pInputText
+          [(ngModel)]="nuevoDoctor.celular"
+          name="celular"
+          class="input-field"
+          (input)="validarTelefono($event)"
+          maxlength="10"
+          required
+        />
+        <small
+          *ngIf="formSubmitted && !telefonoValido(nuevoDoctor.celular)"
+          class="p-error"
+          >Teléfono no es válido. Debe empezar con 09 y tener 10 dígitos.</small
+        >
+      </div>
+
+      <div class="p-field buttons-container">
+        <button
+          pButton
+          type="button"
+          label="Guardar"
+          icon="pi pi-check"
+          (click)="guardarNuevoDoctor()"
+          class="custom-button custom-button-save"
+        ></button>
+        <button
+          pButton
+          type="button"
+          label="Cancelar"
+          icon="pi pi-times"
+          class="p-button-secondary custom-button custom-button-cancel"
+          (click)="cancelarAgregar()"
+        ></button>
+      </div>
+    </div>
+  </p-dialog>
+</div>

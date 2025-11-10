@@ -1,0 +1,108 @@
+version: "3.9"
+
+services:
+  bbdd-postgresql:
+        container_name: bbdd-postgresql
+        image: postgres:16-alpine
+        restart: unless-stopped
+        environment:
+            - POSTGRES_USER=${POSTGRESQL_USER}
+            - POSTGRES_PASSWORD=${POSTGRESQL_PASSWORD}
+            - POSTGRES_DB=${POSTGRESQL_DATABASE}
+        ports:
+            - "5432:5432"
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+            - ./bbdd/postgresql/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  bbdd-postgresql-backup:
+        image: postgres:16-alpine
+        container_name: bbdd-postgresql-backup
+        restart: unless-stopped
+        depends_on:
+            - bbdd-postgresql
+        volumes:
+            - ./bbdd/postgresql/backups:/backup
+        command: >
+          bash -c "while true; do
+            PGPASSWORD=$$POSTGRES_PASSWORD pg_dump -Fc -c -U $$POSTGRES_USER -h bbdd-postgresql $$POSTGRES_DB > /backup/dump_$$(date +'%Y-%m-%d_%H_%M_%S').backup
+            echo \"Backup completo de DB hecho el $$(date +'%Y-%m-%d_%H:%M:%S')\"
+            ls -1 /backup/*.backup | head -n -2 | xargs rm -f
+            sleep 86400
+          done"
+        environment:
+            POSTGRES_USER: ${POSTGRESQL_USER}
+            POSTGRES_PASSWORD: ${POSTGRESQL_PASSWORD}
+            POSTGRES_DB: ${POSTGRESQL_DATABASE}
+
+  ms-autentificacion:
+        container_name: ms-autentificacion
+        build: ./backend/servicio_autentificacion_udipsai
+        image: ms-autentificacion:0.0.1
+        restart: unless-stopped
+        depends_on: 
+            - bbdd-postgresql
+        environment:
+            - POSTGRESQL_URL=${POSTGRESQL_URL}
+            - POSTGRESQL_USER=${POSTGRESQL_USER}
+            - POSTGRESQL_PASSWORD=${POSTGRESQL_PASSWORD}
+            - FE_URL=${FE_URL}
+        ports:
+            - "8080:8080"
+        volumes:
+            - ./backend/servicio_autentificacion_udipsai/logs:/backend/logs
+
+  ms-usuarios:
+        container_name: ms-usuarios
+        build: ./backend/servicio_usuarios_udipsai
+        image: ms-usuarios:0.0.1
+        restart: unless-stopped
+        depends_on: 
+            - bbdd-postgresql
+            - ms-autentificacion
+        environment:
+            - POSTGRESQL_URL=${POSTGRESQL_URL}
+            - POSTGRESQL_USER=${POSTGRESQL_USER}
+            - POSTGRESQL_PASSWORD=${POSTGRESQL_PASSWORD}
+            - FE_URL=${FE_URL}
+        ports:
+            - "8081:8081"
+        volumes:
+            - ./backend/servicio_usuarios_udipsai/logs:/backend/logs
+
+  ms-citas:
+        container_name: ms-citas
+        build: ./backend/servicio_citas_udipsai
+        image: ms-citas:0.0.1
+        restart: unless-stopped
+        depends_on: 
+            - bbdd-postgresql
+            - ms-autentificacion
+            - ms-usuarios
+        environment:
+            - POSTGRESQL_URL=${POSTGRESQL_URL}
+            - POSTGRESQL_USER=${POSTGRESQL_USER}
+            - POSTGRESQL_PASSWORD=${POSTGRESQL_PASSWORD}
+            - MYSQL_URL=${MYSQL_URL}
+            - MYSQL_USER=${MYSQL_USER}
+            - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+            - FE_URL=${FE_URL}
+        ports:
+            - "8082:8082"
+        volumes:
+            - ./backend/servicio_citas_udipsai/logs:/backend/logs
+
+  frontend:
+    container_name: frontend
+    build: ./frontend/front_udipsai
+    image: frontend:1.0.0
+    restart: unless-stopped
+    depends_on:
+      - ms-autentificacion
+      - ms-usuarios
+      - ms-citas
+    ports:
+      - "80:80"
+
+volumes:
+  pgdata: {}

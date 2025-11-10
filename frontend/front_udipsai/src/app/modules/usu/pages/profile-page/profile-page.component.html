@@ -1,0 +1,165 @@
+<body>
+  <div>
+    <div class="rounded-lg bg-white pb-8 shadow-xl">
+      <div class="profile-header">
+        <span class="text-xl font-semibold">Perfil</span>
+      </div>
+      <div class="flex justify-center mt-4 relative flex-col items-center">
+        <div
+          class="w-32 h-32 bg-gray-200 rounded-full flex justify-center items-center overflow-hidden"
+        >
+          <img [src]="profileImage" class="w-full h-full object-cover" />
+        </div>
+        <input
+          type="file"
+          (change)="onFileSelected($event)"
+          accept="image/*"
+          class="hidden"
+          #fileInput
+        />
+        <button
+          (click)="fileInput.click()"
+          class="mt-4 bg-greenish-blue text-white rounded-full px-4 py-2 btn-save"
+        >
+          Editar
+        </button>
+      </div>
+      <div *ngIf="isEditMode" class="mt-4 flex flex-col items-center">
+        <button
+          (click)="saveChanges()"
+          class="flex items-center space-x-2 rounded bg-blue-600 px-4 py-2 text-sm text-gray-100 transition duration-100 hover:bg-blue-700 btn-save"
+        >
+          <span>Guardar Foto</span>
+        </button>
+      </div>
+      <div class="mt-6 px-6">
+        <div class="rounded-lg shadow p-6 mb-4 widget">
+          <h2 class="text-lg font-semibold mb-4 widget-header">
+            Información Personal
+          </h2>
+          <ul *ngIf="!isEditPersonalInfoMode" class="widget-content">
+            <li class="mb-2">
+              <strong>Cédula:</strong>{{ personalInfo.cedula }}
+            </li>
+            <li class="mb-2">
+              <strong>Email:</strong> {{ personalInfo.email }}
+            </li>
+            <li class="mb-2">
+              <strong>Celular:</strong> {{ personalInfo.celular }}
+            </li>
+            <li class="mb-2">
+              <strong>Nombres:</strong>{{ personalInfo.nombres }}
+            </li>
+            <li class="mb-2">
+              <strong>Apellidos:</strong> {{ personalInfo.apellidos }}
+            </li>
+            <li class="mb-2">
+              <strong>Roles:</strong>
+              <ul>
+                <li *ngFor="let role of personalInfo.usuarioRoles">
+                  {{ role.rol.nombre }}
+                </li>
+              </ul>
+            </li>
+
+            <li class="mb-2">
+              <strong>Áreas:</strong>
+              <ul>
+                <li *ngFor="let area1 of personalInfo.usuarioAreas">
+                  {{ area1.area.nombre }}
+                </li>
+              </ul>
+            </li>
+          </ul>
+
+          <div *ngIf="isEditPersonalInfoMode">
+            <div>
+              <label class="block mb-2 text-sm font-bold text-gray-700"
+                >Email:</label
+              >
+              <input
+                [(ngModel)]="personalInfo.email"
+                class="w-full px-3 py-2 mb-4 border rounded-lg text-gray-700"
+                type="email"
+              />
+            </div>
+            <div>
+              <label class="block mb-2 text-sm font-bold text-gray-700"
+                >Celular:</label
+              >
+              <input
+                [(ngModel)]="personalInfo.celular"
+                class="w-full px-3 py-2 mb-4 border rounded-lg text-gray-700"
+                type="text"
+              />
+            </div>
+          </div>
+          <div class="flex justify-end mt-4">
+            <button
+              *ngIf="!isEditPersonalInfoMode"
+              (click)="toggleEditPersonalInfo()"
+              class="flex items-center space-x-2 rounded bg-blue-600 px-4 py-2 text-sm text-gray-100 transition duration-100 hover:bg-blue-700 btn-save"
+            >
+              <span>Editar Información</span>
+            </button>
+            <button
+              *ngIf="isEditPersonalInfoMode"
+              (click)="savePersonalInfoChanges()"
+              class="flex items-center space-x-2 rounded bg-blue-600 px-4 py-2 text-sm text-gray-100 transition duration-100 hover:bg-blue-700 btn-save"
+            >
+              <span>Guardar Cambios</span>
+            </button>
+          </div>
+        </div>
+        <div class="rounded-lg shadow p-6 mb-4 widget">
+          <h2 class="text-lg font-semibold mb-4 widget-header">
+            Cambiar Contraseña
+          </h2>
+          <div>
+            <label class="block mb-2 text-sm font-bold text-gray-700"
+              >Contraseña actual:</label
+            >
+            <input
+              [(ngModel)]="contrasenia"
+              class="w-full px-3 py-2 mb-4 border rounded-lg text-gray-700"
+              type="password"
+            />
+          </div>
+          <div>
+            <label class="block mb-2 text-sm font-bold text-gray-700"
+              >Contraseña nueva:</label
+            >
+            <input
+              [(ngModel)]="nuevaContrasenia"
+              class="w-full px-3 py-2 mb-4 border rounded-lg text-gray-700"
+              type="password"
+            />
+          </div>
+
+          <div class="flex justify-end mt-4">
+            <button
+              (click)="changePassword()"
+              class="flex items-center space-x-2 rounded bg-blue-600 px-4 py-2 text-sm text-gray-100 transition duration-100 hover:bg-blue-700 btn-save"
+            >
+              <span>Cambiar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Footer Section -->
+  <footer class="footer">
+    <div class="footer-content">
+      <span
+        >UNIVERSIDAD CATÓLICA DE CUENCA | Servicios de Tecnología | Soporte
+        Técnico</span
+      >
+      <div class="footer-links">
+        <a href="mailto:web@ucacue.edu.ec">
+          <i class="fas fa-envelope"></i> web@ucacue.edu.ec
+        </a>
+      </div>
+    </div>
+  </footer>
+</body>

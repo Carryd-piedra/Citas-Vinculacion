@@ -1,0 +1,376 @@
+<p-confirmDialog></p-confirmDialog>
+<div class="container">
+  <h1 class="title">Gestión de Pasantes</h1>
+  <p class="subtitle">Aquí puede ver y gestionar los pasantes registrados.</p>
+
+  <!-- Barra de búsqueda -->
+  <div class="search-bar">
+    <span class="p-input-icon-left">
+      <i class="pi pi-search"></i>
+      <input
+        type="text"
+        pInputText
+        placeholder="Buscar..."
+        [(ngModel)]="searchTerm"
+        (input)="filterPasantes()"
+      />
+    </span>
+  </div>
+
+  <div class="card">
+    <button
+      pButton
+      type="button"
+      icon="pi pi-plus"
+      label="Agregar Pasante"
+      class="btn-agregar"
+      (click)="mostrarDialogoAgregar()"
+    ></button>
+
+    <p-table
+      [value]="filteredPasantes"
+      [paginator]="true"
+      [rows]="rows"
+      [totalRecords]="totalRecords"
+      [lazy]="true"
+      (onLazyLoad)="loadPasantesLazy($event)"
+      responsiveLayout="scroll"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>ID</th>
+          <th>Cédula</th>
+          <th>Nombres</th>
+          <th>Apellidos</th>
+          <th>Carrera</th>
+          <th>Correo</th>
+          <th>Teléfono</th>
+          <th>Acciones</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-pasante>
+        <tr>
+          <td>{{ pasante.idPasante }}</td>
+          <td>{{ pasante.cedula }}</td>
+          <td>{{ pasante.nombres }}</td>
+          <td>{{ pasante.apellidos }}</td>
+          <td>{{ pasante.carrera }}</td>
+          <td>{{ pasante.email }}</td>
+          <td>{{ pasante.celular }}</td>
+          <td>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-eye"
+              class="btn-detalles"
+              label="Detalles"
+              (click)="verDetalles(pasante)"
+            ></button>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-pencil"
+              class="btn-editar"
+              label="Editar"
+              (click)="iniciarEdicion(pasante)"
+            ></button>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-trash"
+              class="btn-eliminar"
+              label="Eliminar"
+              (click)="eliminarPasante(pasante)"
+            ></button>
+            <button
+              pButton
+              *ngIf="pasante.pasEstado == 'A'"
+              type="button"
+              icon="pi pi-ban"
+              class="btn-bloquear"
+              label="Bloquear"
+              (click)="bloquearPasante(pasante)"
+            ></button>
+            <button
+              pButton
+              *ngIf="pasante.pasEstado == 'B'"
+              type="button"
+              icon="pi pi-ban"
+              class="btn-bloquear"
+              label="Desbloquear"
+              (click)="activarPasante(pasante)"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+    <div class="flex justify-center items-center mb-4">
+      <!-- Dropdown para seleccionar el número de filas por página -->
+      <p class="text-sm text-gray-600">Filas por página:</p>
+      <p-dropdown
+        [options]="rowsOptions"
+        [(ngModel)]="rows"
+        (onChange)="onRowsChange($event)"
+        placeholder="Filas por página"
+        class="rows-dropdown"
+      ></p-dropdown>
+
+      <!-- Mostrar el total de registros -->
+      <div class="text-center">
+        <p class="text-sm text-gray-600">
+          Total de registros: {{ totalRecords }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialogo de Detalles -->
+  <p-dialog
+    header="Detalles del Pasante"
+    [(visible)]="displayDetalles"
+    [modal]="true"
+    [responsive]="true"
+    [style]="{ width: '50vw' }"
+  >
+    <div *ngIf="selectedPasante">
+      <div class="p-field">
+        <label for="nombres">Nombres</label>
+        <input
+          id="nombres"
+          type="text"
+          pInputText
+          [(ngModel)]="selectedPasante.nombres"
+          readonly
+        />
+      </div>
+      <div class="p-field">
+        <label for="carrera">Carrera</label>
+        <input
+          id="carrera"
+          type="text"
+          pInputText
+          [(ngModel)]="selectedPasante.carrera"
+          readonly
+        />
+      </div>
+      <div class="p-field">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="text"
+          pInputText
+          [(ngModel)]="selectedPasante.email"
+          readonly
+        />
+      </div>
+      <div class="p-field">
+        <label for="celular">Teléfono</label>
+        <input
+          id="celular"
+          type="text"
+          pInputText
+          [(ngModel)]="selectedPasante.celular"
+          readonly
+        />
+      </div>
+    </div>
+  </p-dialog>
+
+  <!-- Dialogo de Agregar Pasante -->
+  <p-dialog
+    header="Registrar Nuevo Pasante"
+    [(visible)]="displayAgregar"
+    [modal]="true"
+    [responsive]="true"
+    [style]="{ width: '30vw' }"
+  >
+    <div class="p-field">
+      <label for="cedula">Cédula</label>
+      <input
+        id="cedula"
+        type="text"
+        pInputText
+        [(ngModel)]="nuevoPasante.cedula"
+        class="input-field"
+      />
+    </div>
+    <div class="p-field">
+      <label for="nombres">Nombres</label>
+      <input
+        id="nombres"
+        type="text"
+        pInputText
+        [(ngModel)]="nuevoPasante.nombres"
+        class="input-field"
+      />
+    </div>
+    <div class="p-field">
+      <label for="apellidos">Apellidos</label>
+      <input
+        id="apellidos"
+        type="text"
+        pInputText
+        [(ngModel)]="nuevoPasante.apellidos"
+        class="input-field"
+      />
+    </div>
+
+    <div class="p-col-12 p-md-6">
+      <div class="p-field field-with-border">
+        <label for="areas">Área</label>
+        <p-multiSelect
+          [(ngModel)]="nuevoPasante.areas"
+          [options]="areas"
+          optionLabel="nombre"
+          placeholder="Selecciona Áreas"
+        ></p-multiSelect>
+      </div>
+    </div>
+
+    <div class="p-field">
+      <label for="carrera">Carrera</label>
+      <input
+        id="carrera"
+        type="text"
+        pInputText
+        [(ngModel)]="nuevoPasante.carrera"
+        class="input-field"
+      />
+    </div>
+    <div class="p-field">
+      <label for="email">Email</label>
+      <input
+        id="email"
+        type="text"
+        pInputText
+        [(ngModel)]="nuevoPasante.email"
+        class="input-field"
+      />
+    </div>
+    <div class="p-field">
+      <label for="celular">Teléfono</label>
+      <input
+        id="celular"
+        type="text"
+        pInputText
+        [(ngModel)]="nuevoPasante.celular"
+        class="input-field"
+      />
+    </div>
+    <div class="p-field buttons-container">
+      <button
+        pButton
+        type="button"
+        label="Guardar"
+        icon="pi pi-check"
+        (click)="agregarPasante()"
+        class="custom-button custom-button-save"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label="Cancelar"
+        icon="pi pi-times"
+        class="p-button-secondary custom-button custom-button-cancel"
+        (click)="displayAgregar = false"
+      ></button>
+    </div>
+  </p-dialog>
+
+  <!-- Dialogo de Editar Pasante -->
+  <p-dialog
+    header="Editar Pasante"
+    [(visible)]="editandoPasante"
+    [modal]="true"
+    [responsive]="true"
+    [style]="{ width: '30vw' }"
+  >
+    <div class="p-field">
+      <label for="cedula">Cédula</label>
+      <input
+        id="cedula"
+        type="text"
+        pInputText
+        [(ngModel)]="pacienteEditando.cedula"
+        class="input-field"
+      />
+    </div>
+    <div class="p-field">
+      <label for="nombres">Nombres</label>
+      <input
+        id="nombres"
+        type="text"
+        pInputText
+        [(ngModel)]="pacienteEditando.nombres"
+        class="input-field"
+      />
+    </div>
+    <div class="p-field">
+      <label for="apellidos">Apellidos</label>
+      <input
+        id="apellidos"
+        type="text"
+        pInputText
+        [(ngModel)]="pacienteEditando.apellidos"
+        class="input-field"
+      />
+    </div>
+    <div class="p-field">
+      <label for="carrera">Carrera</label>
+      <input
+        id="carrera"
+        type="text"
+        pInputText
+        [(ngModel)]="pacienteEditando.carrera"
+        class="input-field"
+      />
+    </div>
+    <div class="p-field">
+      <label for="email">Email</label>
+      <input
+        id="email"
+        type="text"
+        pInputText
+        [(ngModel)]="pacienteEditando.email"
+        class="input-field"
+      />
+    </div>
+    <div class="p-field">
+      <label for="celular">Teléfono</label>
+      <input
+        id="celular"
+        type="text"
+        pInputText
+        [(ngModel)]="pacienteEditando.celular"
+        class="input-field"
+      />
+    </div>
+    <div class="p-field">
+      <label for="areas">Áreas</label>
+      <p-multiSelect
+        [(ngModel)]="pacienteEditando.areas"
+        [options]="areas"
+        optionLabel="nombre"
+        placeholder="Selecciona Áreas"
+      ></p-multiSelect>
+    </div>
+    <div class="p-field buttons-container">
+      <button
+        pButton
+        type="button"
+        label="Guardar"
+        icon="pi pi-check"
+        (click)="editarPasante()"
+        class="custom-button custom-button-save"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label="Cancelar"
+        icon="pi pi-times"
+        class="p-button-secondary custom-button custom-button-cancel"
+        (click)="editandoPasante = false"
+      ></button>
+    </div>
+  </p-dialog>
+</div>

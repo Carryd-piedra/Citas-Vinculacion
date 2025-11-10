@@ -1,0 +1,45 @@
+# servicio_usuarios_udipsai
+
+## Rutas:
+- ### Probar
+    - api/hello
+- ### SpringDoc
+    - /v3/api-docs
+- ### Actuator
+    - /actuator
+- ### Usuarios
+    - **GET:**
+        - api/usuarios
+        - api/usuarios/todos
+        - api/usuarios/{cedula}
+    - **POST:**
+        - api/usuarios
+    - **PUT:**
+        - api/usuarios/{cedula}
+    - **PATCH:**
+        - api/usuarios/cambiarContrasenia/{cedula}
+        - api/usuarios/habilitar/{cedula}
+        - api/usuarios/deshabilitar/{cedula}
+        - api/usuarios/bloquear/{cedula}
+    - **DELETE:**
+        - api/usuarios/{cedula}
+- ### Secretarias
+- ### Coordinadores
+- ### Profesionales
+- ### Pasantes
+    - **GET:**
+        - api/pasantes
+        - api/pasantes/todos
+        - api/pasantes/inactivos
+        - api/pasantes/bloqueados
+        - api/pasantes/eliminados
+    - **POST:**
+        - api/pasantes
+    - **PUT:**
+        - api/pasantes/{cedula}
+    - **PATCH:**
+        - api/pasantes/activar/{cedula}
+        - api/pasantes/desactivar/{cedula}
+        - api/pasantes/bloquear/{cedula}
+    - **DELETE:**
+        - api/pasantes/{cedula}
